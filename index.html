@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seaweed-Cooling | Cooling Data. Growing Nature.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cambria&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #05161d;      
+            --deep-blue: #082430;
+            --accent: #57c1e8;       
+            --green-bio: #2ecc71;
+            --text-main: #e0f4ff;    
+            --text-dim: #94aab5;     
+            --card-bg: rgba(255, 255, 255, 0.05);
+            
+            --font-main: 'Bahnschrift', 'Segoe UI', sans-serif;
+            --font-serif: 'Cambria', serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-color: var(--primary);
+        }
+
+        /* --- Animations --- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        #bg-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--deep-blue) 100%);
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed; width: 100%; padding: 20px 50px; display: flex;
+            justify-content: space-between; align-items: center;
+            background: rgba(5, 22, 29, 0.95); backdrop-filter: blur(10px);
+            z-index: 1000; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo { font-weight: bold; font-size: 1.5rem; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li { margin-left: 30px; }
+        .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; transition: 0.3s; }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- Sections --- */
+        header { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20px; }
+        h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); color: white; margin-bottom: 10px; }
+        .slogan { font-family: var(--font-serif); font-size: 1.8rem; color: var(--accent); font-style: italic; margin-bottom: 30px;}
+
+        section { padding: 100px 10%; max-width: 1400px; margin: 0 auto; }
+        h2 { font-size: 2.8rem; color: var(--accent); margin-bottom: 40px; text-align: center; }
+
+        .price-tag {
+            display: inline-block; background: rgba(87, 193, 232, 0.15);
+            color: var(--accent); padding: 12px 30px; border-radius: 50px;
+            font-weight: bold; font-size: 1.4rem; margin: 20px 0; border: 1px solid var(--accent);
+        }
+
+        /* --- Nouveau: Badge Local --- */
+        .local-badge {
+            background: var(--green-bio); color: var(--primary);
+            padding: 5px 15px; border-radius: 5px; font-weight: bold;
+            font-size: 0.8rem; text-transform: uppercase; margin-bottom: 15px; display: inline-block;
+        }
+
+        /* --- Visualisation Bassins --- */
+        .bassin-container { display: flex; align-items: center; gap: 50px; flex-wrap: wrap; }
+        .bassin-visual {
+            flex: 1; min-width: 300px; background: rgba(255, 255, 255, 0.03);
+            padding: 40px; border-radius: 30px; border: 1px solid rgba(87, 193, 232, 0.2);
+            display: flex; justify-content: space-around; height: 400px; align-items: flex-end; position: relative;
+        }
+        .column-bio {
+            width: 45px; background: linear-gradient(to top, #155e32, var(--green-bio), var(--accent));
+            border-radius: 25px; animation: pulseHeight 3s infinite alternate ease-in-out;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.2);
+        }
+        @keyframes pulseHeight { from { height: 40%; } to { height: 95%; } }
+
+        /* --- Market Grid --- */
+        .market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .market-card {
+            background: var(--card-bg); padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.4s;
+        }
+        .market-card:hover { transform: translateY(-10px); border-color: var(--accent); }
+
+        .cta-btn {
+            padding: 15px 45px; background: var(--accent); color: var(--primary);
+            border: none; border-radius: 50px; font-weight: bold; cursor: pointer;
+            transition: 0.3s; text-decoration: none; display: inline-block;
+        }
+        .cta-btn:hover { background: white; transform: scale(1.05); }
+
+        #contact { background: rgba(0,0,0,0.3); border-radius: 50px 50px 0 0; }
+        form input, form textarea { 
+            width: 100%; padding: 15px; margin-bottom: 20px; border-radius: 10px; 
+            border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav>
+        <div class="logo">🌊 Seaweed-Cooling</div>
+        <ul class="nav-links">
+            <li><a href="#concept">Notre Modèle</a></li>
+            <li><a href="#bassins">Infrastructure</a></li>
+            <li><a href="#biomasse">Revente</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 class="reveal">L'Énergie Circulaire Régionale</h1>
+        <p class="slogan reveal">"Cooling Data. Growing Local Nature."</p>
+        <a href="#concept" class="cta-btn reveal">Découvrir le Circuit Court</a>
+    </header>
+
+    <section id="concept">
+        <h2 class="reveal">Un Système Décentralisé</h2>
+        <div class="market-grid">
+            <div class="market-card reveal">
+                <span class="local-badge">Impact Régional</span>
+                <h3>Circuit Ultra-Court</h3>
+                <p style="color: var(--text-dim);">Chaque infrastructure est pensée pour son territoire. La chaleur produite en <strong>Occitanie</strong> nourrit des algues utilisées par l'industrie de l'<strong>Occitanie</strong>.</p>
+            </div>
+            <div class="market-card reveal">
+                <span class="local-badge">Global Vision</span>
+                <h3>Standard Mondial</h3>
+                <p style="color: var(--text-dim);">Un modèle réplicable dans chaque région du monde, respectant les besoins et les écosystèmes locaux de chaque pays.</p>
+            </div>
+            <div class="market-card reveal">
+                <span class="local-badge">Zéro Transport</span>
+                <h3>Indépendance Énergétique</h3>
+                <p style="color: var(--text-dim);">Nous transformons les régions en producteurs autonomes de biomasse, réduisant à zéro le besoin de logistique internationale.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="bassins">
+        <h2 class="reveal">Infrastructure Verticale</h2>
+        <div class="bassin-container">
+            <div class="impact-text reveal" style="flex: 1.2;">
+                <h3 style="color: white; margin-bottom: 20px;">Photobioréacteurs Superposés</h3>
+                <p style="color: var(--text-dim);">Nos colonnes de culture exploitent la verticalité pour offrir une surface d'échange maximale. Le refroidissement liquide des serveurs est directement réinjecté dans les parois des bassins.</p>
+                
+                <div class="price-tag">8 000 € / m²</div>
+                
+                <p style="color: var(--green-bio); font-weight: bold;">Installation sur site pour une économie 100% locale.</p>
+                <br>
+                <a href="#contact" class="cta-btn">Étudier mon éligibilité régionale</a>
+            </div>
+            <div class="bassin-visual reveal">
+                <div class="column-bio" style="animation-delay: 0s;"></div>
+                <div class="column-bio" style="animation-delay: 0.4s;"></div>
+                <div class="column-bio" style="animation-delay: 0.2s;"></div>
+                <div class="column-bio" style="animation-delay: 0.6s;"></div>
+                <div style="position: absolute; bottom: 15px; font-size: 0.7rem; color: var(--accent);">BASSINS SUPERPOSÉS | CIRCUIT FERMÉ</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="biomasse">
+        <h2 class="reveal">Valorisation de la Biomasse</h2>
+        <div class="market-grid">
+            <div class="market-card reveal">
+                <div style="font-size: 2.5rem; margin-bottom: 20px;">🌍</div>
+                <h3>Rachat Local Garanti</h3>
+                <p style="color: var(--text-dim);">Nous rachetons la biomasse produite pour la transformer directement au sein de votre région.</p>
+                <div class="price-tag" style="font-size: 1.3rem; margin-top: 25px; border-color: var(--green-bio); color: var(--green-bio);">700 € / Tonne</div>
+            </div>
+            <div class="market-card reveal">
+                <div style="font-size: 2.5rem; margin-bottom: 20px;">🏭</div>
+                <h3>Débouchés Régionaux</h3>
+                <p style="color: var(--text-dim);">La biomasse est revendue aux usines de méthanisation ou laboratoires cosmétiques à moins de 100km du bassin.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="reveal">Verdir votre région</h2>
+        <div class="contact-wrapper" style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
+            <div class="contact-info reveal">
+                <h3 style="color: white; margin-bottom: 20px;">Bureau Régional Occitanie</h3>
+                <p style="color: var(--text-dim);">Basés à Lattes, nous intervenons pour déployer ce modèle partout dans le monde.</p>
+                <div style="margin: 15px 0;">📍 Champollion, Lattes</div>
+                <div>📞 +33 6 12 34 56 78</div>
+            </div>
+            <form class="reveal">
+                <input type="text" placeholder="Pays / Région d'implantation" required>
+                <input type="email" placeholder="Email professionnel" required>
+                <textarea rows="4" placeholder="Description de l'infrastructure locale..."></textarea>
+                <button type="submit">Lancer le projet local</button>
+            </form>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 50px; font-size: 0.8rem; color: var(--text-dim);">
+        &copy; 2026 Seaweed-Cooling. Modèle de bio-circularité régionale décentralisée.
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Animation Bulles
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 3 + 1;
+                this.speed = Math.random() * 0.7 + 0.2;
+                this.opacity = Math.random() * 0.2;
+            }
+            update() {
+                this.y -= this.speed;
+                if (this.y < -10) this.init();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(87, 193, 232, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
